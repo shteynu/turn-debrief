@@ -57,6 +57,16 @@ CASES = [
     ("транскрипта нет на диске", "missing.jsonl",
      {"last_assistant_message": LONG_ANSWER}, {}, "skip: no transcript", None, None),
 
+    # --- автоматические ходы: планировщик, /loop, уведомления ---
+    ("сессия планировщика", "scheduled.jsonl",
+     {"last_assistant_message": LONG_ANSWER}, {}, "skip: automated turn (scheduled)", None, None),
+    ("запуск по расписанию после ходов человека (/loop)", "loop-after-human.jsonl",
+     {"last_assistant_message": LONG_ANSWER}, {}, "skip: automated turn (scheduled)", None, None),
+    ("ход начат уведомлением о фоновой задаче", "task-notification.jsonl",
+     {"last_assistant_message": LONG_ANSWER}, {}, "skip: automated turn (task-notification)", None, None),
+    ("человек написал после запуска по расписанию -> разбор", "human-after-scheduled.jsonl",
+     {"last_assistant_message": LONG_ANSWER}, {}, "emitted metrics", None, None),
+
     # --- линзы ---
     ("сабагент -> линза subagents", "agent.jsonl",
      {"last_assistant_message": "Готово."}, {}, "emitted metrics", None,

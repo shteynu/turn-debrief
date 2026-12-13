@@ -73,6 +73,23 @@ def is_human_prompt(entry):
     )
 
 
+def automated_origin(entry):
+    """Ход начал не человек, а харнесс: планировщик, /loop, уведомление о задаче.
+
+    Такие записи в транскрипте - сообщения пользователя с origin.kind
+    "task-notification" (у запусков по расписанию ещё subkind
+    "scheduled-trigger"). Возвращает короткое название источника или None.
+    """
+    if entry.get("type") != "user" or entry.get("isSidechain"):
+        return None
+    origin = entry.get("origin") or {}
+    if origin.get("kind") != "task-notification":
+        return None
+    if origin.get("subkind") == "scheduled-trigger" or origin.get("fireReason") == "scheduled":
+        return "scheduled"
+    return "task-notification"
+
+
 def prompt_text(entry):
     c = entry.get("message", {}).get("content", "")
     if isinstance(c, str):
@@ -117,6 +134,10 @@ def collect(path):
 
     start = None
     for i in range(len(entries) - 1, -1, -1):
+        source = automated_origin(entries[i])
+        if source:
+            # Последним ход начал харнесс: разбор не нужен, человек этот ход не задавал.
+            return {"automated": source}
         if is_human_prompt(entries[i]):
             start = i
             break
@@ -421,6 +442,8 @@ def run(data):
     m = collect(path)
     if not m:
         return "skip: no human prompt in transcript"
+    if m.get("automated"):
+        return f"skip: automated turn ({m['automated']})"
     if "без разбора" in m["prompt"].lower():
         return "skip: user asked for no debrief"
     if is_short(m, last):
