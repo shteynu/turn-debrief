@@ -1,0 +1,3 @@
+{"type": "user", "entrypoint": "cli", "timestamp": "2026-12-13T10:00:00Z", "message": {"role": "user", "content": "<command-name>/clear</command-name>"}}
+{"type": "user", "entrypoint": "cli", "timestamp": "2026-12-13T10:00:00Z", "message": {"role": "user", "content": "служебное"}, "isMeta": true}
+{"type": "assistant", "timestamp": "2026-12-13T10:00:05Z", "message": {"id": "m1", "model": "claude-opus-5-5", "content": [{"type": "tool_use", "id": "tm1", "name": "Bash", "input": {}}], "usage": {"input_tokens": 4, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 0, "output_tokens": 800}}}

@@ -66,11 +66,32 @@ def parse_ts(s):
 
 
 def is_human_prompt(entry):
-    return (
-        entry.get("type") == "user"
-        and not entry.get("isSidechain")
-        and (entry.get("origin") or {}).get("kind") == "human"
-    )
+    if entry.get("type") != "user" or entry.get("isSidechain"):
+        return False
+    origin = entry.get("origin")
+    if origin:
+        return origin.get("kind") == "human"
+    return is_legacy_cli_prompt(entry)
+
+
+def is_legacy_cli_prompt(entry):
+    """Промпт человека в старом терминальном Claude Code.
+
+    Старые версии CLI не пишут поле origin. Там промпт человека - обычный
+    текст пользователя: не служебная запись (isMeta), не результат
+    инструмента и не вставка харнесса (команды, напоминания начинаются с «<»).
+    Только для entrypoint "cli": в приложении такие записи без origin -
+    служебные (например, загрузка скилла).
+    """
+    if entry.get("entrypoint") != "cli" or entry.get("isMeta"):
+        return False
+    content = entry.get("message", {}).get("content", "")
+    if isinstance(content, list):
+        if any(b.get("type") == "tool_result" for b in content):
+            return False
+        content = " ".join(b.get("text", "") for b in content if b.get("type") == "text")
+    text = content.lstrip()
+    return bool(text) and not text.startswith("<") and not text.startswith("Base directory for this skill")
 
 
 def automated_origin(entry):

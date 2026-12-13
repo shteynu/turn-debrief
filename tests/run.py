@@ -57,6 +57,14 @@ CASES = [
     ("транскрипта нет на диске", "missing.jsonl",
      {"last_assistant_message": LONG_ANSWER}, {}, "skip: no transcript", None, None),
 
+    # --- старый терминальный Claude Code: промпт без поля origin ---
+    ("старый CLI: промпт без origin -> разбор", "cli-legacy.jsonl",
+     {"last_assistant_message": "Готово."}, {}, "emitted metrics", None, None),
+    ("старый CLI: только команды и служебные записи -> молчим", "cli-legacy-meta-only.jsonl",
+     {"last_assistant_message": LONG_ANSWER}, {}, "skip: no human prompt in transcript", None, None),
+    ("приложение: запись без origin (загрузка скилла) не промпт", "desktop-skill-load.jsonl",
+     {"last_assistant_message": LONG_ANSWER}, {}, "skip: no human prompt in transcript", None, None),
+
     # --- автоматические ходы: планировщик, /loop, уведомления ---
     ("сессия планировщика", "scheduled.jsonl",
      {"last_assistant_message": LONG_ANSWER}, {}, "skip: automated turn (scheduled)", None, None),
