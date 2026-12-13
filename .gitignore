@@ -1,0 +1,7 @@
+# Личные и отладочные файлы
+hooks/turn-metrics.last.json
+hooks/turn-metrics.log
+journal.json
+__pycache__/
+.DS_Store
+.idea/

@@ -1,0 +1,3 @@
+{"type": "user", "origin": {"kind": "human"}, "timestamp": "2026-12-13T10:00:00Z", "message": {"role": "user", "content": "сделай"}}
+{"type": "assistant", "timestamp": "2026-12-13T10:00:02Z", "effort": "high", "message": {"id": "m1", "model": "claude-opus-5-5", "content": [{"type": "tool_use", "id": "tu1", "name": "Bash", "input": {}}], "usage": {"input_tokens": 4, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 0, "output_tokens": 500}}}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "tu1", "is_error": true, "content": "<tool_use_error>InputValidationError: missing required parameter</tool_use_error>"}]}}
