@@ -144,6 +144,22 @@ def classify_error(text):
     return "failed"
 
 
+def started_by_agent(entries):
+    """Сессию начал агент, а не человек: первый промпт сессии пришёл с
+    turnOrigin "host_synthetic" (так приложение помечает бриф, с которым
+    одна сессия запускает другую)."""
+    for e in entries:
+        if e.get("type") != "user" or e.get("isSidechain") or e.get("isMeta"):
+            continue
+        content = e.get("message", {}).get("content")
+        if isinstance(content, list) and any(
+            isinstance(b, dict) and b.get("type") == "tool_result" for b in content
+        ):
+            continue
+        return e.get("turnOrigin") == "host_synthetic"
+    return False
+
+
 def collect(path):
     entries = []
     with open(path, encoding="utf-8") as f:
@@ -152,6 +168,10 @@ def collect(path):
                 entries.append(json.loads(line))
             except ValueError:
                 continue
+
+    if started_by_agent(entries):
+        # Сессию запустил другой агент (start_session): разбор в ней не нужен.
+        return {"automated": "agent-session"}
 
     start = None
     for i in range(len(entries) - 1, -1, -1):
@@ -413,6 +433,35 @@ def render(m, hook_effort, lenses, journal):
 
 # ---------- запуск ----------
 
+RUNS_KEEP = 30
+
+
+def log_run(data, outcome):
+    """Короткий журнал последних запусков хука, без текста сообщений.
+
+    Нужен, чтобы понять, откуда пришёл вызов (боковой чат, другая сессия):
+    какие поля были на входе, какой транскрипт и что хук решил.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "turn-metrics.runs.jsonl")
+    row = {
+        "at": datetime.datetime.now().isoformat(timespec="seconds"),
+        "session_id": data.get("session_id"),
+        "transcript_path": data.get("transcript_path"),
+        "hook_event_name": data.get("hook_event_name"),
+        "permission_mode": data.get("permission_mode"),
+        "input_keys": sorted(data.keys()),
+        "outcome": outcome,
+    }
+    try:
+        with open(path, encoding="utf-8") as f:
+            rows = f.read().splitlines()[-(RUNS_KEEP - 1):]
+    except OSError:
+        rows = []
+    rows.append(json.dumps(row, ensure_ascii=False))
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(rows) + "\n")
+
+
 def trace(data, outcome):
     """Последний запуск хука - для отладки: что пришло и что решили."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "turn-metrics.last.json")
@@ -432,6 +481,7 @@ def main():
     data = json.load(sys.stdin)
     outcome = run(data)
     trace(data, outcome)
+    log_run(data, outcome)
 
 
 def is_short(m, last_message):

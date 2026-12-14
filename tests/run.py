@@ -57,6 +57,12 @@ CASES = [
     ("транскрипта нет на диске", "missing.jsonl",
      {"last_assistant_message": LONG_ANSWER}, {}, "skip: no transcript", None, None),
 
+    # --- сессии, которые запустил другой агент ---
+    ("сессия запущена агентом", "agent-session.jsonl",
+     {"last_assistant_message": LONG_ANSWER}, {}, "skip: automated turn (agent-session)", None, None),
+    ("сессия агента, человек дописал позже -> всё равно молчим", "agent-session-human-later.jsonl",
+     {"last_assistant_message": LONG_ANSWER}, {}, "skip: automated turn (agent-session)", None, None),
+
     # --- старый терминальный Claude Code: промпт без поля origin ---
     ("старый CLI: промпт без origin -> разбор", "cli-legacy.jsonl",
      {"last_assistant_message": "Готово."}, {}, "emitted metrics", None, None),

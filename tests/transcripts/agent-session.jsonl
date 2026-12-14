@@ -1,0 +1,2 @@
+{"type": "user", "entrypoint": "claude-desktop", "promptSource": "sdk", "turnOrigin": "host_synthetic", "timestamp": "2026-12-14T10:00:00Z", "message": {"role": "user", "content": "Background (from the session that started this one): сделай X"}}
+{"type": "assistant", "timestamp": "2026-12-14T10:00:05Z", "message": {"id": "m1", "model": "claude-opus-5-5", "content": [{"type": "tool_use", "id": "tm1", "name": "Bash", "input": {}}], "usage": {"input_tokens": 4, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 0, "output_tokens": 800}}}
