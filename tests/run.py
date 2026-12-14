@@ -57,6 +57,19 @@ CASES = [
     ("транскрипта нет на диске", "missing.jsonl",
      {"last_assistant_message": LONG_ANSWER}, {}, "skip: no transcript", None, None),
 
+    # --- режим ask (по умолчанию): разбор только по просьбе «с разбором» ---
+    ("ask: длинный ход без просьбы -> молчим", "tools.jsonl",
+     {"last_assistant_message": LONG_ANSWER}, {"TURN_DEBRIEF_MODE": "ask"}, "skip: not asked (mode ask)", None, None),
+    ("ask: короткий ход с просьбой -> разбор", "asked-short.jsonl",
+     {"last_assistant_message": "4"}, {"TURN_DEBRIEF_MODE": "ask"}, "emitted metrics", None, None),
+    ("неизвестный режим = ask", "tools.jsonl",
+     {"last_assistant_message": LONG_ANSWER}, {"TURN_DEBRIEF_MODE": "maybe"}, "skip: not asked (mode ask)", None, None),
+    ("always: короткий ход с просьбой -> разбор", "asked-short.jsonl",
+     {"last_assistant_message": "4"}, {}, "emitted metrics", None, None),
+    ("ask: после разбора журнал всё равно пишется", "tools.jsonl",
+     {"last_assistant_message": "### Разбор хода\n**Журнал:** caching → 1", "stop_hook_active": True},
+     {"TURN_DEBRIEF_MODE": "ask"}, "skip: stop_hook_active; journal: caching=1", None, None),
+
     # --- сессии, которые запустил другой агент ---
     ("сессия запущена агентом", "agent-session.jsonl",
      {"last_assistant_message": LONG_ANSWER}, {}, "skip: automated turn (agent-session)", None, None),
@@ -154,6 +167,9 @@ def run_case(transcript, fields, env_extra, journal_before):
                 json.dump(journal_before, f)
         env = {k: v for k, v in os.environ.items() if not k.startswith("TURN_DEBRIEF")}
         env.pop("CLAUDE_CODE_AUTO_COMPACT_WINDOW", None)
+        # Большинство сценариев проверяют логику после решения «разбирать»,
+        # поэтому режим по умолчанию в тестах - always; сценарий может его сменить.
+        env["TURN_DEBRIEF_MODE"] = "always"
         env.update(env_extra)
         env["TURN_DEBRIEF_DIR"] = jdir
         if os.path.exists(LAST):

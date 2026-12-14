@@ -484,6 +484,20 @@ def main():
     log_run(data, outcome)
 
 
+ASK_PHRASE = "с разбором"
+
+
+def debrief_mode():
+    """Когда хук просит разбор.
+
+    ask (по умолчанию) - только если в промпте есть «с разбором»;
+    always - после каждого хода, кроме коротких и «без разбора».
+    Меняется переменной TURN_DEBRIEF_MODE.
+    """
+    mode = os.environ.get("TURN_DEBRIEF_MODE", "ask").strip().lower()
+    return mode if mode in ("ask", "always") else "ask"
+
+
 def is_short(m, last_message):
     """Короткий ход: без инструментов, мало выхода и короткий ответ.
 
@@ -515,9 +529,14 @@ def run(data):
         return "skip: no human prompt in transcript"
     if m.get("automated"):
         return f"skip: automated turn ({m['automated']})"
-    if "без разбора" in m["prompt"].lower():
+    prompt = m["prompt"].lower()
+    if "без разбора" in prompt:
         return "skip: user asked for no debrief"
-    if is_short(m, last):
+    asked = ASK_PHRASE in prompt
+    if debrief_mode() == "ask":
+        if not asked:
+            return "skip: not asked (mode ask)"
+    elif not asked and is_short(m, last):
         return "skip: short turn"
     eff = data.get("effort")
     hook_effort = eff.get("level") if isinstance(eff, dict) else eff
